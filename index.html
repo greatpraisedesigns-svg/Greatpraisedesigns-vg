@@ -21,7 +21,7 @@ label input{width:auto;margin-right:8px}
 <p>Examination</p>
 </div>
 <div id="login">
-<p>40 questions. You can write only once. Leaving this page, a call, a pop-up or continuous noise will submit your exam automatically. Sit alone in a quiet room, switch on Do Not Disturb and close Gemini and other apps. Tap Allow for the microphone.</p>
+<p>40 questions. You can write only once. Leaving this page, a call or a pop-up will submit your exam automatically. Switch on Do Not Disturb and close Gemini and other apps.</p>
 <input id="name" placeholder="Full name">
 <input id="reg" placeholder="Registration number, e.g. GPAU/2026/001">
 <button id="go">Start exam</button>
@@ -34,9 +34,9 @@ label input{width:auto;margin-right:8px}
 <script>
 // ===== FILL IN THESE TWO, between the quotation marks =====
 const EMAIL = "greatpraisedesigns@gmail.com";   // your Gmail
-const WA_KEY = "+2347016455624";  // your CallMeBot WhatsApp API key
+const WA_KEY = "";  // your CallMeBot WhatsApp API key
 const $ = id => document.getElementById(id);
-let token, live = false, payload, stream, timer;
+let token, live = false, payload;
 
 const SLOTS = [1,2,3,4,5].map(n => "GPAU/2026/00" + n);
 const Q = JSON.parse(atob("WyJXaGF0IGlzIEFJIGdyYXBoaWMgZGVzaWduP3xVc2luZyBBSSB0b29scyB0byBoZWxwIGNyZWF0ZSB2aXN1YWwgZGVzaWduc3xSZXBhaXJpbmcgY29tcHV0ZXJzIHdpdGggc29mdHdhcmV8UHJpbnRpbmcgYm9va3MgYnkgaGFuZHxTdG9yaW5nIHBob3RvcyBvbiBhIHBob25lIiwgIldoaWNoIG9mIHRoZXNlIGlzIGEgZ3JhcGhpYyBkZXNpZ24/fEEgZmx5ZXJ8QSBwaG9uZSBjaGFyZ2VyfEEgcGFzc3dvcmR8QSBuZXR3b3JrIHNpZ25hbCIsICJJbiBBSSBncmFwaGljIGRlc2lnbiwgd2hhdCBndWlkZXMgdGhlIHRvb2w/fFlvdXIgcHJvbXB0fFlvdXIgYmF0dGVyeXxZb3VyIHBob25lIGNhc2V8WW91ciBuZXR3b3JrIG5hbWUiLCAiV2hhdCBzaG91bGQgeW91IGNoZWNrIG9uIGFuIEFJIGRlc2lnbiBiZWZvcmUgc2hhcmluZz98U3BlbGxpbmcsIG51bWJlcnMgYW5kIGxvZ298UGhvbmUgY29sb3VyfENoYXJnZXIgdHlwZXxSaW5ndG9uZSIsICJHb29nbGUgRmxvdyBpcyBtYWlubHkgdXNlZCBmb3J8Q3JlYXRpbmcgdmlkZW9zIHdpdGggQUl8VHlwaW5nIHNwcmVhZHNoZWV0c3xSZW1vdmluZyB2aXJ1c2VzfFNlbmRpbmcgbW9uZXkiLCAiV2hpY2ggR29vZ2xlIHZpZGVvIG1vZGVsIHBvd2VycyBGbG93P3xWZW98QmVuaW1lfFJlbmRlcmZvcmVzdHxQbG90YWdvbiIsICJUbyBtYWtlIGEgdmlkZW8gZnJvbSB3b3JkcyBpbiBGbG93LCB5b3UgdXNlfFRleHQgdG8gVmlkZW98VGV4dCB0byBTcGVlY2ggb25seXxTZWFyY2ggQ29uc29sZXxQaWN0dXJlIGluIFBpY3R1cmUiLCAiV2hpY2ggcHJvbXB0IGlzIGJlc3QgZm9yIEZsb3c/fEEgYmFrZXIgc21pbGVzIGFuZCBsaWZ0cyBhIGNha2UsIHNsb3cgem9vbSwgd2FybSBsaWdodHxNYWtlIHZpZGVvfEEgY2FrZXxEbyBhIG5pY2Ugb25lIiwgIldoaWNoIGlzIGEgbGFuZHNjYXBlIGFzcGVjdCByYXRpbz98MTY6OXw5OjE2fDQ6NXwxOjEiLCAiV2hpY2ggcmF0aW8gc3VpdHMgV2hhdHNBcHAgU3RhdHVzP3w5OjE2fDE2Ojl8MzoyfDQ6MyIsICJXaGljaCByYXRpbyBpcyBhIHNxdWFyZT98MToxIChvciAzOjMpfDk6MTZ8MTY6OXw0OjUiLCAiV2hpY2ggcmF0aW8gc3VpdHMgYSBZb3VUdWJlIHZpZGVvP3wxNjo5fDk6MTZ8MToxfDQ6NSIsICJSZW5kZXJmb3Jlc3QgaXMgYW4gYXBwIHVzZWQgZm9yIG1ha2luZ3xMb2dvIGFuaW1hdGlvbnMgYW5kIHZpZGVvc3xQaG9uZSBjYWxsc3xCYW5rIHRyYW5zZmVyc3xXZWF0aGVyIHJlcG9ydHMiLCAiVGhlIG9mZmljaWFsIHdheSB0byByZW1vdmUgdGhlIFJlbmRlcmZvcmVzdCB3YXRlcm1hcmsgaXMgdG98VXNlIGEgcGFpZCBwbGFufFVzZSBhIHdhdGVybWFyayByZW1vdmVyIGFwcHxEb3dubG9hZCBhIG1vZCBBUEt8Q3JvcCB0aGUgbG9nbyBhd2F5IiwgIk9uIHRoZSBSZW5kZXJmb3Jlc3QgZnJlZSBwbGFuLCBleHBvcnRzIGhhdmV8QSB3YXRlcm1hcmt8RnVsbCBjb21tZXJjaWFsIHJpZ2h0c3xUaGUgaGlnaGVzdCBxdWFsaXR5fE5vIGxpbWl0cyIsICJXaGljaCBsb2dvIGZpbGUgd29ya3MgYmVzdCBpbiBSZW5kZXJmb3Jlc3Q/fENsZWFyIHRyYW5zcGFyZW50IFBOR3xCbHVycmVkIHNjcmVlbnNob3R8Vm9pY2Ugbm90ZXxXb3JkIGRvY3VtZW50IiwgIkluIEJlbmltZSwgd2hhdCBhcHBlYXJzIHRvIGRyYXcgb24gc2NyZWVuP3xBIGhhbmR8QSBjYXJ8QSBiaXJkfEEgY2xvY2siLCAiQmVuaW1lIGlzIG1haW5seSB1c2VkIGZvcnxXaGl0ZWJvYXJkIGFuaW1hdGlvbnxTZWFyY2ggcmFua2luZ3xGYWNlIHJlcGFpcnxTZW5kaW5nIGVtYWlsIiwgIldoaWNoIGJhY2tncm91bmQgaXMgZWFzaWVzdCB0byByZWFkIGluIEJlbmltZT98V2hpdGV8QnVzeSBwaG90b3xEYXJrIHBhdHRlcm58TWFueSBjb2xvdXJzIiwgIldoaWNoIG9yZGVyIHN1aXRzIGEgd2hpdGVib2FyZCBzY3JpcHQ/fEhvb2ssIFByb2JsZW0sIFNvbHV0aW9uLCBBY3Rpb258QWN0aW9uLCBIb29rLCBQcm9ibGVtLCBTb2x1dGlvbnxQcm9ibGVtLCBBY3Rpb24sIFNvbHV0aW9uLCBIb29rfFNvbHV0aW9uLCBQcm9ibGVtLCBBY3Rpb24sIEhvb2siLCAiV2hhdCBpcyBhIHByb21wdD98QW4gaW5zdHJ1Y3Rpb24gZ2l2ZW4gdG8gYW4gQUkgdG9vbHxBIHZpZGVvIGZpbGV8QSB0eXBlIG9mIGxvZ298QW4gaW50ZXJuZXQgYnVuZGxlIiwgIldoaWNoIGFyZSB0aGUgcGFydHMgb2YgdGhlIHByb21wdCBmb3JtdWxhP3xSb2xlLCBUYXNrLCBDb250ZXh0LCBGb3JtYXQsIExpbWl0c3xOYW1lLCBBZ2UsIFBob25lLCBUb3duLCBEYXRlfERyYXcsIFByaW50LCBDdXQsIFBhc3RlLCBTZW5kfEhvb2ssIExvZ28sIE11c2ljLCBQcmljZSwgU2F2ZSIsICJcIkFjdCBhcyBhIGdyYXBoaWMgZGVzaWduZXJcIiBnaXZlcyB0aGUgQUkgYXxSb2xlfEZvcm1hdHxMaW1pdHxDb250ZXh0IiwgIlwiU2hvdyBpdCBhcyBhIHRhYmxlXCIgc3RhdGVzIHRoZXxGb3JtYXR8Um9sZXxDb250ZXh0fFRhc2siLCAiXCJEbyBub3QgaW52ZW50IHByaWNlc1wiIGlzIGF8TGltaXR8Um9sZXxGb3JtYXR8R3JlZXRpbmciLCAiSWYgdGhlIEFJIGFuc3dlciBpcyBub3QgZ29vZCwgeW91IHNob3VsZHxHaXZlIGNsZWFyZXIgZGV0YWlscyBhbmQgYXNrIGFnYWlufERlbGV0ZSB5b3VyIGFjY291bnR8QWNjZXB0IGl0IGFueXdheXxSZXBlYXQgb25lIHdvcmQiLCAiV2hvIG1hZGUgQ2xhdWRlP3xBbnRocm9waWN8R29vZ2xlfE9wZW5BSXxNZXRhIiwgIldoaWNoIGNvbXBhbnkgbWFrZXMgR2VtaW5pP3xHb29nbGV8QW50aHJvcGljfE9wZW5BSXxSZW5kZXJmb3Jlc3QiLCAiV2hpY2ggY29tcGFueSBtYWtlcyBDaGF0R1BUP3xPcGVuQUl8R29vZ2xlfEFudGhyb3BpY3xQbG90YWdvbiIsICJXaGF0IHNob3VsZCB5b3UgbmV2ZXIgcHV0IGluIGFuIEFJIHRvb2w/fEJhbmsgZGV0YWlscyBhbmQgcGFzc3dvcmRzfEEgc2xvZ2FufEEgY29sb3VyIGNob2ljZXxBIGZseWVyIGhlYWRsaW5lIiwgIlBsb3RhZ29uIGlzIHVzZWQgZm9yfDNEIGFuaW1hdGVkIHZpZGVvc3xTZWFyY2ggbGlzdGluZ3N8U3ByZWFkc2hlZXRzfFZvaWNlIGNhbGxzIiwgIkEgY2xvc2UtdXAgY2FtZXJhIHNob3QgaXMgYmVzdCBmb3Igc2hvd2luZ3xGZWVsaW5nc3xUaGUgd2hvbGUgdG93bnxUaGUgZmlsZSBzaXplfFRoZSB3YXRlcm1hcmsiLCAiV2hhdCBpcyBhIGppbmdsZT98QSBzaG9ydCBjYXRjaHkgdHVuZSBmb3IgYSBidXNpbmVzc3xBIGxvbmcgcmVwb3J0fEEgbG9nbyBmaWxlfEEgc2VhcmNoIHRvb2wiLCAiSW4gSW5TaG90LCBQSVAgbWVhbnN8UGljdHVyZSBpbiBwaWN0dXJlfFByaW50IGluIHBvcnRyYWl0fFBsYXkgaW4gcGFydHN8UG9zdCBpbiBwdWJsaWMiLCAiTXVzaWMgdW5kZXIgYSB2b2ljZS1vdmVyIHNob3VsZCBiZXxMb3d8VmVyeSBsb3VkfExvdWRlciB0aGFuIHRoZSB2b2ljZXxEaXN0b3J0ZWQiLCAiV2hpY2ggc2hhcGUgaXMgcmVjb21tZW5kZWQgZm9yIGEgZmxhZz98MzoyfDk6MTZ8NDo1fDE6MSIsICJBIGJhbm5lciBtdXN0IGJlfFJlYWRhYmxlIGZyb20gZmFyIGF3YXl8RnVsbCBvZiB0aW55IHRleHR8V2l0aG91dCBhIGhlYWRsaW5lfEJsdXJyZWQiLCAiSG93IHNob3VsZCBHZW1pbmkgbWFyayBhbiB1bnJlYWRhYmxlIHdvcmQ/fFt1bmNsZWFyXXxbZGVsZXRlXXxbZ3Vlc3NdfFtmaW5pc2hdIiwgIldoaWNoIGZyZWUgdG9vbCBzaG93cyB5b3VyIHNpdGUncyBHb29nbGUgcGVyZm9ybWFuY2U/fFNlYXJjaCBDb25zb2xlfEJlbmltZXxJblNob3R8UGxvdGFnb24iLCAiV2hpY2ggaHVydHMgeW91ciBHb29nbGUgdmlzaWJpbGl0eSBwcmFjdGljZT98RmFrZSByZXZpZXdzfFJlYWwgcGhvdG9zfFVzZWZ1bCBwb3N0c3xDb3JyZWN0IGNvbnRhY3RzIl0="));
@@ -61,31 +61,11 @@ $("go").onclick = async () => {
   const name = $("name").value.trim(), reg = $("reg").value.trim();
   if (!name || !reg) return $("msg").textContent = "Enter your name and registration number.";
   $("go").disabled = true;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  $("msg").textContent = "Tap ALLOW when your phone asks for the microphone.";
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({audio: {noiseSuppression: false, autoGainControl: false}});
-  } catch (e) {
-    $("go").disabled = false;
-    return $("msg").textContent = "Open this link in Chrome, tap Start exam and choose Allow for the microphone.";
-  }
-  await ctx.resume();
-  const analyser = ctx.createAnalyser();
-  ctx.createMediaStreamSource(stream).connect(analyser);
-  const buf = new Float32Array(analyser.fftSize);
-  const level = () => {
-    analyser.getFloatTimeDomainData(buf);
-    return Math.sqrt(buf.reduce((t, v) => t + v * v, 0) / buf.length);
-  };
-  $("msg").textContent = "Checking the room. Stay quiet for 5 seconds...";
-  let total = 0;
-  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 250)); total += level(); }
-  const limit = Math.max(0.05, total / 20 * 3);
-
+  $("msg").textContent = "Loading your exam...";
   let res;
   try { res = await post({action: "start", name, reg}); }
   catch (e) { res = {error: "No connection. Tell your tutor."}; }
-  if (res.error) { $("go").disabled = false; stream.getTracks().forEach(t => t.stop()); return $("msg").textContent = res.error; }
+  if (res.error) { $("go").disabled = false; return $("msg").textContent = res.error; }
 
   token = res.token;
   res.questions.forEach((q, n) => {
@@ -100,25 +80,16 @@ $("go").onclick = async () => {
   });
   $("login").hidden = true; $("msg").textContent = ""; $("send").hidden = false;
   live = true;
-  stream.getTracks()[0].onended = () => finish("Microphone stopped");
-  // about 3 seconds of noise submits; one short cough does not
-  let loud = 0;
-  timer = setInterval(() => {
-    loud = level() > limit ? loud + 1 : Math.max(0, loud - 1);
-    if (loud >= 12) finish("Noise detected");
-  }, 250);
   if (document.hidden) finish("Left the page");
 };
 
 async function finish(reason) {
   if (live) {
     live = false;
-    clearInterval(timer);
     const answers = {};
     document.querySelectorAll("#exam input:checked").forEach(i => answers[i.name.slice(1)] = i.value);
     payload = {action: "submit", token, answers, reason};
     $("exam").innerHTML = "";
-    stream.getTracks().forEach(t => t.stop());
   }
   $("send").hidden = true;
   $("msg").textContent = "Submitting...";
@@ -128,10 +99,12 @@ async function finish(reason) {
     if (!r.error) {
       const text = $("name").value + " (" + $("reg").value + ") scored " + r.score + "/40. " + payload.reason + ". " + new Date().toLocaleString();
       $("wa").onclick = () => location.href = "https://wa.me/2347016455624?text=" + encodeURIComponent(text);
-      $("wa").hidden = false;
+      $("wa").hidden = !!WA_KEY;
       if (EMAIL) fetch("https://formsubmit.co/ajax/" + EMAIL, {method: "POST", keepalive: true,
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: JSON.stringify({_subject: "Exam result: " + $("reg").value, result: text})}).catch(() => {});
+        body: JSON.stringify({_subject: "Exam result: " + $("reg").value, result: text})})
+        .then(x => x.json()).then(x => $("msg").textContent += " | Email: " + (x.message || x.success))
+        .catch(() => $("msg").textContent += " | Email: not sent (network or blocked)");
       if (WA_KEY) fetch("https://api.callmebot.com/whatsapp.php?phone=2347016455624&apikey=" + encodeURIComponent(WA_KEY) +
         "&text=" + encodeURIComponent(text), {mode: "no-cors", keepalive: true}).catch(() => {});
     }
